@@ -68,12 +68,5 @@ The trained autoencoder denoising models from your prepared `finaldraft.ipynb` h
   - Comprehensive answers to all 10 Post-Lab / Analytical Questions
   - Evidence-based conclusions
 
----
 
-## 🛠 How to Restart the App (If Needed)
-To run or restart the web application in any terminal:
-```bash
-cd /Users/preeom/.gemini/antigravity/scratch/mnist-denoising-app
-node server.js
-```
-Open your browser at `http://localhost:3000`.
+
