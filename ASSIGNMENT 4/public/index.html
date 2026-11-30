@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MNIST Image Denoising Studio — Autoencoder Showcase</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="dark-theme">
+    <!-- Top Navigation Header -->
+    <header class="app-header">
+        <div class="header-left">
+            <div class="logo-mark">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="2" y="2" width="20" height="20" rx="5" />
+                    <path d="M7 12h10M12 7v10" />
+                    <circle cx="12" cy="12" r="3" />
+                </svg>
+            </div>
+            <div class="title-container">
+                <div class="badge-row">
+                    <span class="badge accent-badge">Lab Assignment 04</span>
+                    <span class="badge status-badge">Model Deployed & Active</span>
+                </div>
+                <h1>MNIST Autoencoder Denoising Studio</h1>
+            </div>
+        </div>
+
+        <nav class="nav-tabs">
+            <button class="nav-tab active" data-tab="studio">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M4.93 19.07L19.07 4.93"/></svg>
+                <span>Live Studio</span>
+            </button>
+            <button class="nav-tab" data-tab="benchmarks">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+                <span>Model Benchmarks</span>
+            </button>
+            <button class="nav-tab" data-tab="experiments">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 2v7.31M14 9.3V1.99M8.5 2h7M14 9.3a6.5 6.5 0 1 1-4 0"/></svg>
+                <span>Parametric Sweeps</span>
+            </button>
+            <button class="nav-tab" data-tab="report">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                <span>Lab Report Dossier</span>
+            </button>
+        </nav>
+
+        <div class="header-right">
+            <button id="themeToggleBtn" class="icon-btn" title="Toggle theme">
+                <svg class="sun-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main App Content -->
+    <main class="app-main">
+        <!-- ========================================================== -->
+        <!-- TAB 1: LIVE STUDIO (DEPLOYED APPLICATION)                  -->
+        <!-- ========================================================== -->
+        <section id="studioTab" class="tab-pane active">
+            <!-- Hero Stats Ribbon -->
+            <div class="stats-ribbon">
+                <div class="stat-card highlight">
+                    <span class="stat-label">Top Deployed Model</span>
+                    <span class="stat-val">Denoising AE</span>
+                    <span class="stat-sub">PSNR: 20.18 dB · SSIM: 0.8677</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">PSNR Gain over Noisy</span>
+                    <span class="stat-val text-green">+6.85 dB</span>
+                    <span class="stat-sub">From 13.33 dB baseline</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Latent Compression</span>
+                    <span class="stat-val">24.5 ×</span>
+                    <span class="stat-sub">784 pixels → 32 latent units</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Evaluated Models</span>
+                    <span class="stat-val">5 Architectures</span>
+                    <span class="stat-sub">60,000 MNIST training images</span>
+                </div>
+            </div>
+
+            <!-- Workspace Grid -->
+            <div class="studio-grid">
+                <!-- Left Sidebar: Controls & Input -->
+                <div class="studio-sidebar glass-panel">
+                    <div class="panel-section">
+                        <div class="section-header">
+                            <h3>1. Input Source</h3>
+                            <div class="segmented-control" id="inputModeSelector">
+                                <button class="segment-btn active" data-mode="gallery">Gallery</button>
+                                <button class="segment-btn" data-mode="draw">Draw</button>
+                                <button class="segment-btn" data-mode="upload">Upload</button>
+                            </div>
+                        </div>
+
+                        <!-- Mode A: Gallery -->
+                        <div id="galleryInputView" class="input-subview active">
+                            <p class="helper-text">Select authentic MNIST test digits from the evaluation set:</p>
+                            <div class="digit-gallery" id="digitGallery">
+                                <!-- 10 digits rendered via JS -->
+                            </div>
+                        </div>
+
+                        <!-- Mode B: Drawing Canvas -->
+                        <div id="drawInputView" class="input-subview">
+                            <p class="helper-text">Draw any digit on the 28×28 canvas:</p>
+                            <div class="canvas-wrapper">
+                                <canvas id="drawCanvas" width="224" height="224"></canvas>
+                                <div class="canvas-toolbar">
+                                    <button id="clearCanvasBtn" class="btn btn-sm btn-ghost">Clear</button>
+                                    <button id="invertCanvasBtn" class="btn btn-sm btn-ghost">Invert</button>
+                                    <div class="stroke-slider-group">
+                                        <label for="brushSize">Brush:</label>
+                                        <input type="range" id="brushSize" min="8" max="28" value="16">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Mode C: Upload -->
+                        <div id="uploadInputView" class="input-subview">
+                            <p class="helper-text">Upload any grayscale or color image (PNG, JPG):</p>
+                            <div class="drop-zone" id="dropZone">
+                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                                <p>Drag & Drop or <span class="browse-link">Browse</span></p>
+                                <input type="file" id="fileInput" accept="image/*" hidden>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 2: Noise Settings -->
+                    <div class="panel-section">
+                        <div class="section-header">
+                            <h3>2. Noise Injection</h3>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="addNoiseCheckbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+
+                        <div id="noiseControlsGroup" class="control-group">
+                            <div class="slider-row">
+                                <span class="slider-label">Gaussian Factor (&sigma;):</span>
+                                <span class="slider-val mono" id="noiseFactorVal">0.30</span>
+                            </div>
+                            <input type="range" id="noiseFactorSlider" min="0.0" max="0.60" step="0.05" value="0.30">
+                            <div class="quick-presets">
+                                <button class="preset-chip" data-val="0.10">0.1</button>
+                                <button class="preset-chip" data-val="0.20">0.2</button>
+                                <button class="preset-chip active" data-val="0.30">0.3 (Train)</button>
+                                <button class="preset-chip" data-val="0.40">0.4</button>
+                                <button class="preset-chip" data-val="0.50">0.5</button>
+                            </div>
+                            <button id="reseedNoiseBtn" class="btn btn-sm btn-secondary w-full mt-2">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                                Re-roll Noise Seed
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Section 3: Model Architecture -->
+                    <div class="panel-section">
+                        <div class="section-header">
+                            <h3>3. Autoencoder Model</h3>
+                        </div>
+                        <div class="model-picker" id="modelPicker">
+                            <div class="model-card selected" data-model="denoising">
+                                <div class="model-card-top">
+                                    <span class="model-name">Denoising AE</span>
+                                    <span class="model-tag top-tag">Rank 1 🏆</span>
+                                </div>
+                                <div class="model-card-meta">PSNR: 20.18 dB · SSIM: 0.8677 · 1.08M params</div>
+                            </div>
+                            <div class="model-card" data-model="undercomplete">
+                                <div class="model-card-top">
+                                    <span class="model-name">Undercomplete AE</span>
+                                    <span class="model-tag">Rank 2</span>
+                                </div>
+                                <div class="model-card-meta">PSNR: 19.69 dB · SSIM: 0.8522 · 476k params</div>
+                            </div>
+                            <div class="model-card" data-model="contractive">
+                                <div class="model-card-top">
+                                    <span class="model-name">Contractive AE</span>
+                                    <span class="model-tag">Rank 3</span>
+                                </div>
+                                <div class="model-card-meta">PSNR: 15.37 dB · SSIM: 0.6038 · 419k params</div>
+                            </div>
+                            <div class="model-card" data-model="sparse">
+                                <div class="model-card-top">
+                                    <span class="model-name">Sparse AE (L1)</span>
+                                    <span class="model-tag">Rank 4</span>
+                                </div>
+                                <div class="model-card-meta">PSNR: 11.86 dB · SSIM: 0.1746 · 468k params</div>
+                            </div>
+                            <div class="model-card" data-model="convolutional">
+                                <div class="model-card-top">
+                                    <span class="model-name">Convolutional AE</span>
+                                    <span class="model-tag">Rank 5</span>
+                                </div>
+                                <div class="model-card-meta">PSNR: 9.73 dB · SSIM: 0.2407 · 46.8k params</div>
+                            </div>
+                        </div>
+
+                        <div class="multi-model-toggle-row">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="compareAllModelsCheckbox">
+                                <span>Compare all 5 models side-by-side</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Workspace: Visualizer & Metrics -->
+                <div class="studio-display glass-panel">
+                    <!-- Display Toolbar -->
+                    <div class="display-toolbar">
+                        <div class="view-toggles">
+                            <button class="view-btn active" data-view="triple">Triple View</button>
+                            <button class="view-btn" data-view="curtain">Interactive Curtain</button>
+                            <button class="view-btn" data-view="residual">Error Heatmap</button>
+                        </div>
+
+                        <div class="toolbar-actions">
+                            <button id="downloadDenoisedBtn" class="btn btn-sm btn-primary">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                                Save Denoised PNG
+                            </button>
+                            <button id="downloadComparisonBtn" class="btn btn-sm btn-secondary">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+                                Export 3-Panel Strip
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 3-Panel Image Showcase -->
+                    <div id="tripleViewContainer" class="image-showcase-grid">
+                        <div class="image-card">
+                            <div class="card-badge clean-badge">1. Clean Target</div>
+                            <div class="canvas-display-box">
+                                <canvas id="cleanDisplayCanvas" width="224" height="224"></canvas>
+                            </div>
+                            <div class="card-caption">Original Ground Truth (28×28)</div>
+                        </div>
+
+                        <div class="image-card">
+                            <div class="card-badge noisy-badge">2. Corrupted Input</div>
+                            <div class="canvas-display-box">
+                                <canvas id="noisyDisplayCanvas" width="224" height="224"></canvas>
+                            </div>
+                            <div class="card-caption">Gaussian Noise (&sigma; = <span id="noisyCaptionFactor">0.30</span>)</div>
+                        </div>
+
+                        <div class="image-card">
+                            <div class="card-badge denoised-badge">3. Reconstructed Output</div>
+                            <div class="canvas-display-box">
+                                <canvas id="denoisedDisplayCanvas" width="224" height="224"></canvas>
+                            </div>
+                            <div class="card-caption" id="denoisedCaptionModel">Denoising Autoencoder</div>
+                        </div>
+                    </div>
+
+                    <!-- Split Curtain View (Draggable Before/After) -->
+                    <div id="curtainViewContainer" class="curtain-container" style="display: none;">
+                        <div class="curtain-box" id="curtainBox">
+                            <canvas id="curtainNoisyCanvas" width="360" height="360"></canvas>
+                            <div class="curtain-overlay" id="curtainOverlay">
+                                <canvas id="curtainCleanedCanvas" width="360" height="360"></canvas>
+                            </div>
+                            <div class="curtain-handle" id="curtainHandle">
+                                <div class="handle-line"></div>
+                                <div class="handle-thumb">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="curtain-labels">
+                            <span>← Noisy Input</span>
+                            <span>Denoised Reconstruction →</span>
+                        </div>
+                    </div>
+
+                    <!-- Residual Heatmap View -->
+                    <div id="residualViewContainer" class="residual-container" style="display: none;">
+                        <div class="residual-box">
+                            <div class="image-card">
+                                <div class="card-badge error-badge">Pixel Absolute Error |Clean - Cleaned|</div>
+                                <div class="canvas-display-box">
+                                    <canvas id="residualDisplayCanvas" width="224" height="224"></canvas>
+                                </div>
+                                <div class="colorbar-wrapper">
+                                    <div class="colorbar"></div>
+                                    <div class="colorbar-labels">
+                                        <span>0.0 (Zero Error)</span>
+                                        <span>0.5</span>
+                                        <span>1.0 (Max Error)</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Multi-Model 5-Way Comparison Grid (Hidden by default) -->
+                    <div id="multiModelContainer" class="multi-model-grid" style="display: none;">
+                        <div class="multi-card" data-multi="undercomplete">
+                            <h4>Undercomplete AE</h4>
+                            <canvas id="multiCanvas_undercomplete" width="140" height="140"></canvas>
+                            <div class="multi-metrics" id="multiMetrics_undercomplete">PSNR: 19.69 dB</div>
+                        </div>
+                        <div class="multi-card" data-multi="sparse">
+                            <h4>Sparse AE</h4>
+                            <canvas id="multiCanvas_sparse" width="140" height="140"></canvas>
+                            <div class="multi-metrics" id="multiMetrics_sparse">PSNR: 11.86 dB</div>
+                        </div>
+                        <div class="multi-card best" data-multi="denoising">
+                            <div class="best-badge">BEST 🏆</div>
+                            <h4>Denoising AE</h4>
+                            <canvas id="multiCanvas_denoising" width="140" height="140"></canvas>
+                            <div class="multi-metrics" id="multiMetrics_denoising">PSNR: 20.18 dB</div>
+                        </div>
+                        <div class="multi-card" data-multi="convolutional">
+                            <h4>Convolutional AE</h4>
+                            <canvas id="multiCanvas_convolutional" width="140" height="140"></canvas>
+                            <div class="multi-metrics" id="multiMetrics_convolutional">PSNR: 9.73 dB</div>
+                        </div>
+                        <div class="multi-card" data-multi="contractive">
+                            <h4>Contractive AE</h4>
+                            <canvas id="multiCanvas_contractive" width="140" height="140"></canvas>
+                            <div class="multi-metrics" id="multiMetrics_contractive">PSNR: 15.37 dB</div>
+                        </div>
+                    </div>
+
+                    <!-- Live Metrics HUD -->
+                    <div class="metrics-hud">
+                        <div class="hud-item">
+                            <span class="hud-label">PSNR (Signal Quality)</span>
+                            <span class="hud-value" id="hudPSNR">20.18 dB</span>
+                            <span class="hud-trend text-green" id="hudPSNRGain">+6.85 dB improvement</span>
+                        </div>
+                        <div class="hud-item">
+                            <span class="hud-label">SSIM (Structure Similarity)</span>
+                            <span class="hud-value" id="hudSSIM">0.8677</span>
+                            <span class="hud-trend" id="hudSSIMRating">High Structural Match</span>
+                        </div>
+                        <div class="hud-item">
+                            <span class="hud-label">MSE (Pixel Error)</span>
+                            <span class="hud-value mono" id="hudMSE">0.01093</span>
+                            <span class="hud-trend">Baseline: 0.04662</span>
+                        </div>
+                        <div class="hud-item">
+                            <span class="hud-label">MAE (Absolute Error)</span>
+                            <span class="hud-value mono" id="hudMAE">0.0366</span>
+                            <span class="hud-trend">Baseline: 0.1280</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- TAB 2: MODEL BENCHMARKS (SECTION 9 COMPARISON)             -->
+        <!-- ========================================================== -->
+        <section id="benchmarksTab" class="tab-pane">
+            <div class="page-title-banner">
+                <h2>Model Benchmark & Comparative Evaluation</h2>
+                <p>Quantitative comparison of all five autoencoders trained on MNIST under identical experimental conditions (Adam, lr=1e-3, batch=256, 25 epochs, noise factor=0.3).</p>
+            </div>
+
+            <!-- Comparison Table -->
+            <div class="table-container glass-panel">
+                <div class="table-header-row">
+                    <h3>Model Comparison Table (Step 9)</h3>
+                    <div class="table-legend">
+                        <span class="legend-pill best-pill">Green = Rank 1 Best</span>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="benchmark-table" id="benchmarkTable">
+                        <thead>
+                            <tr>
+                                <th>Model Architecture</th>
+                                <th>Parameters</th>
+                                <th>Train Time</th>
+                                <th>Inference (s/10k)</th>
+                                <th>MSE ↓</th>
+                                <th>MAE ↓</th>
+                                <th>PSNR (dB) ↑</th>
+                                <th>SSIM ↑</th>
+                                <th>Rank</th>
+                                <th>Key Observations</th>
+                            </tr>
+                        </thead>
+                        <tbody id="benchmarkTableBody">
+                            <!-- Populated dynamically via data.js -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- High-Res Figures Grid -->
+            <div class="figures-gallery-grid mt-6">
+                <div class="figure-card glass-panel">
+                    <div class="figure-header">
+                        <h4>Training & Validation Loss Curves (Figure 04)</h4>
+                        <span class="figure-meta">25 Epochs · Adam lr=1e-3</span>
+                    </div>
+                    <div class="figure-img-box">
+                        <img src="assets/cell_14_out_0.png" alt="Training loss curves" loading="lazy">
+                    </div>
+                    <div class="figure-notes">
+                        All models converge smoothly within 15 epochs without signs of overfitting. Validation MSE aligns tightly with training MSE.
+                    </div>
+                </div>
+
+                <div class="figure-card glass-panel">
+                    <div class="figure-header">
+                        <h4>Metrics Comparison Across Models (Figure 06A)</h4>
+                        <span class="figure-meta">MSE · MAE · PSNR · SSIM</span>
+                    </div>
+                    <div class="figure-img-box">
+                        <img src="assets/cell_20_out_0.png" alt="Metrics comparison bars" loading="lazy">
+                    </div>
+                    <div class="figure-notes">
+                        Denoising AE and Undercomplete AE achieve the highest PSNR and SSIM, significantly exceeding the un-denoised baseline.
+                    </div>
+                </div>
+
+                <div class="figure-card glass-panel">
+                    <div class="figure-header">
+                        <h4>Pareto Quality vs. Parameter Trade-off (Figure 06B)</h4>
+                        <span class="figure-meta">PSNR vs. Trainable Parameters</span>
+                    </div>
+                    <div class="figure-img-box">
+                        <img src="assets/cell_20_out_1.png" alt="Pareto trade-off" loading="lazy">
+                    </div>
+                    <div class="figure-notes">
+                        Undercomplete AE provides the sweet spot for compression and speed, while Denoising AE delivers maximum visual clarity.
+                    </div>
+                </div>
+
+                <div class="figure-card glass-panel">
+                    <div class="figure-header">
+                        <h4>Latent Space Sparsity & Robustness (Figure 07)</h4>
+                        <span class="figure-meta">Sparsity (<1e-3) & Latent Shift ||&Delta;z||</span>
+                    </div>
+                    <div class="figure-img-box">
+                        <img src="assets/cell_22_out_1.png" alt="Latent sparsity and shift" loading="lazy">
+                    </div>
+                    <div class="figure-notes">
+                        Contractive AE maintains the smallest latent shift under noise (0.076), whereas Sparse AE exhibits 100% activation sparsity.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- TAB 3: PARAMETRIC EXPERIMENTS (STEPS 10 & 11)              -->
+        <!-- ========================================================== -->
+        <section id="experimentsTab" class="tab-pane">
+            <div class="page-title-banner">
+                <h2>Parametric Experiments: Noise & Latent Dimensions</h2>
+                <p>Systematic investigation into how input noise intensity and bottleneck capacity govern reconstruction fidelity.</p>
+            </div>
+
+            <!-- Experiment 1: Noise Level Sweep -->
+            <div class="experiment-block glass-panel">
+                <div class="exp-header">
+                    <div class="exp-title-box">
+                        <span class="badge accent-badge">Step 10</span>
+                        <h3>Noise-Level Sensitivity Analysis</h3>
+                    </div>
+                    <span class="exp-subtitle">Gaussian Noise Factors &sigma; &in; {0.1, 0.2, 0.3, 0.4, 0.5}</span>
+                </div>
+
+                <div class="exp-content-split">
+                    <div class="exp-figure-side">
+                        <img src="assets/cell_25_out_0.png" alt="Noise level sweep curves" loading="lazy">
+                    </div>
+                    <div class="exp-data-side">
+                        <h4>Quantitative Degradation Table (Best Model: DAE)</h4>
+                        <table class="sweep-table">
+                            <thead>
+                                <tr>
+                                    <th>Noise Factor</th>
+                                    <th>MSE</th>
+                                    <th>PSNR (dB)</th>
+                                    <th>SSIM</th>
+                                    <th>PSNR Drop</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>0.10</td><td>0.00951</td><td>20.87 dB</td><td>0.8842</td><td>Baseline (0.0 dB)</td></tr>
+                                <tr><td>0.20</td><td>0.00987</td><td>20.69 dB</td><td>0.8757</td><td>-0.18 dB</td></tr>
+                                <tr class="highlight-row"><td>0.30 (Train)</td><td>0.01093</td><td>20.18 dB</td><td>0.8566</td><td>-0.69 dB</td></tr>
+                                <tr><td>0.40</td><td>0.01298</td><td>19.35 dB</td><td>0.8240</td><td>-1.52 dB</td></tr>
+                                <tr><td>0.50</td><td>0.01628</td><td>18.29 dB</td><td>0.7733</td><td>-2.58 dB</td></tr>
+                            </tbody>
+                        </table>
+                        <div class="exp-callout">
+                            <strong>Key Finding:</strong> Across noise levels from 0.1 to 0.5, the Denoising AE gracefully degrades by only 2.58 dB in PSNR while retaining 0.7733 SSIM. It consistently outperforms un-denoised input at every single noise factor.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Experiment 2: Latent Dimension Sweep -->
+            <div class="experiment-block glass-panel mt-6">
+                <div class="exp-header">
+                    <div class="exp-title-box">
+                        <span class="badge accent-badge">Step 11</span>
+                        <h3>Latent-Dimension Sensitivity Analysis</h3>
+                    </div>
+                    <span class="exp-subtitle">Bottleneck Capacities d &in; {8, 16, 32, 64, 128}</span>
+                </div>
+
+                <div class="exp-content-split">
+                    <div class="exp-figure-side">
+                        <img src="assets/cell_30_out_0.png" alt="Latent dimension sweep curves" loading="lazy">
+                    </div>
+                    <div class="exp-data-side">
+                        <h4>Reconstruction Quality vs. Bottleneck Size (Undercomplete AE)</h4>
+                        <table class="sweep-table">
+                            <thead>
+                                <tr>
+                                    <th>Latent Dimension</th>
+                                    <th>Compression</th>
+                                    <th>Parameters</th>
+                                    <th>PSNR (dB)</th>
+                                    <th>SSIM</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>8 units</td><td>98.0 ×</td><td>470,552</td><td>17.03 dB</td><td>0.7113</td></tr>
+                                <tr><td>16 units</td><td>49.0 ×</td><td>472,608</td><td>17.54 dB</td><td>0.7420</td></tr>
+                                <tr class="highlight-row"><td>32 units (Default)</td><td>24.5 ×</td><td>476,720</td><td>18.77 dB</td><td>0.7965</td></tr>
+                                <tr><td>64 units</td><td>12.3 ×</td><td>484,944</td><td>19.24 dB</td><td>0.8106</td></tr>
+                                <tr><td>128 units</td><td>6.1 ×</td><td>501,392</td><td>19.49 dB</td><td>0.8176</td></tr>
+                            </tbody>
+                        </table>
+                        <div class="exp-callout">
+                            <strong>Diminishing Returns:</strong> Increasing latent dimension from 8 to 32 yields +1.74 dB PSNR improvement, whereas doubling from 64 to 128 yields only +0.25 dB improvement while increasing model parameter footprint.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- TAB 4: LAB REPORT DOSSIER (SECTION 12)                     -->
+        <!-- ========================================================== -->
+        <section id="reportTab" class="tab-pane">
+            <div class="report-container glass-panel">
+                <article class="academic-report">
+                    <div class="report-meta-header">
+                        <div class="report-badge">Academic Laboratory Report</div>
+                        <h1>Lab Assignment 04: Image Denoising Using Autoencoders</h1>
+                        <div class="report-author-row">
+                            <span><strong>Dataset:</strong> MNIST Handwritten Digits (28×28 Grayscale)</span>
+                            <span><strong>Framework:</strong> TensorFlow / Keras · scikit-learn · scikit-image</span>
+                            <span><strong>Status:</strong> Completed & Experimentally Verified</span>
+                        </div>
+                    </div>
+
+                    <hr class="report-divider">
+
+                    <!-- Section 1 & 2: Aim & Objectives -->
+                    <section class="report-section">
+                        <h2>1. Aim & Learning Objectives</h2>
+                        <p>To design, implement, and rigorously compare five diverse autoencoder architectures for image denoising on the MNIST handwritten digit dataset, evaluating the impact of model architecture, latent representation constraints, and noise levels using MSE, MAE, PSNR, and SSIM.</p>
+                        <div class="objectives-list">
+                            <div class="obj-item">✓ Formulate encoder–bottleneck–decoder mappings under comparable training regimens.</div>
+                            <div class="obj-item">✓ Deliberately corrupt MNIST test images with controlled Gaussian noise (&sigma; &in; [0.1, 0.5]).</div>
+                            <div class="obj-item">✓ Implement Undercomplete, Sparse, Denoising, Convolutional, and Contractive Autoencoders.</div>
+                            <div class="obj-item">✓ Evaluate reconstruction fidelity with multi-metric assessment (MSE, MAE, PSNR, SSIM).</div>
+                            <div class="obj-item">✓ Deploy best-performing model into an interactive user-facing application.</div>
+                        </div>
+                    </section>
+
+                    <!-- Section 3 & 4: Dataset & Preprocessing -->
+                    <section class="report-section">
+                        <h2>2. Dataset Exploration & Preprocessing Pipeline</h2>
+                        <p>The MNIST dataset consists of 60,000 training and 10,000 test grayscale images of handwritten digits (0–9), each formatted as 28×28 pixels. Pixels were cast to <code>float32</code> and normalized from integer range [0, 255] to unit interval [0.0, 1.0].</p>
+                        
+                        <div class="report-figure-row">
+                            <div class="report-subfig">
+                                <img src="assets/cell_5_out_1.png" alt="Sample training images">
+                                <span>Figure 1: Representative MNIST handwritten digits (0–9).</span>
+                            </div>
+                            <div class="report-subfig">
+                                <img src="assets/cell_5_out_2.png" alt="Class distribution">
+                                <span>Figure 2: Uniform class distribution across all 10 digits (~6,000 samples/class).</span>
+                            </div>
+                        </div>
+
+                        <p>Controlled Gaussian corruption was applied according to:</p>
+                        <div class="math-callout">
+                            \[ x_{\text{noisy}} = \text{clip}\left(x + \sigma \cdot \mathcal{N}(0, 1), 0.0, 1.0\right) \]
+                        </div>
+                        <p>where \(\sigma\) represents the noise factor (default \(\sigma = 0.3\) for training).</p>
+
+                        <div class="report-figure-full">
+                            <img src="assets/cell_7_out_1.png" alt="Noise factor comparison">
+                            <span>Figure 3: Synthetic Gaussian degradation across noise factors 0.1, 0.2, 0.3, 0.4, and 0.5.</span>
+                        </div>
+                    </section>
+
+                    <!-- Section 5: Architectural Formulations -->
+                    <section class="report-section">
+                        <h2>3. Autoencoder Mathematical Formulations</h2>
+                        <div class="architecture-cards">
+                            <div class="arch-card">
+                                <h3>1. Undercomplete Autoencoder</h3>
+                                <p><strong>Constraint:</strong> Latent dimension \(d = 32 \ll 784\) enforces a bottleneck ratio of 24.5×.</p>
+                                <p><strong>Loss:</strong> Pure Mean Squared Error \(\mathcal{L} = \frac{1}{N}\sum \|x - \hat{x}\|^2\).</p>
+                            </div>
+                            <div class="arch-card">
+                                <h3>2. Sparse Autoencoder</h3>
+                                <p><strong>Constraint:</strong> Overcomplete latent space (\(d = 128\)) with \(L_1\) activity regularization.</p>
+                                <p><strong>Loss:</strong> \(\mathcal{L} = \text{MSE}(x, \hat{x}) + \lambda \sum_j |a_j|\) where \(\lambda = 10^{-4}\).</p>
+                            </div>
+                            <div class="arch-card highlight-card">
+                                <h3>3. Denoising Autoencoder (Best)</h3>
+                                <p><strong>Constraint:</strong> Input stochastically corrupted with Dropout(0.1) and GaussianNoise(0.1).</p>
+                                <p><strong>Loss:</strong> Evaluates clean target reconstruction: \(\mathcal{L} = \text{MSE}(x_{\text{clean}}, f_{\theta}(x_{\text{corrupted}}))\).</p>
+                            </div>
+                            <div class="arch-card">
+                                <h3>4. Convolutional Autoencoder</h3>
+                                <p><strong>Constraint:</strong> 2D convolutions with weight sharing and MaxPooling/UpSampling layers.</p>
+                                <p><strong>Parameters:</strong> 46,857 weights (23× fewer than dense counterpart).</p>
+                            </div>
+                            <div class="arch-card">
+                                <h3>5. Contractive Autoencoder</h3>
+                                <p><strong>Constraint:</strong> Penalizes the Frobenius norm of the encoder Jacobian:</p>
+                                <p><strong>Penalty:</strong> \(\mathcal{L}_{\text{CAE}} = \text{MSE} + \lambda \sum_j (h_j(1-h_j))^2 \sum_i W_{ij}^2\).</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Section 6: Analytical Q&A -->
+                    <section class="report-section">
+                        <h2>4. Analytical & Post-Lab Discussion (Questions 1–10)</h2>
+                        <div class="qa-accordion" id="qaAccordion">
+                            <!-- Populated dynamically via data.js -->
+                        </div>
+                    </section>
+
+                    <!-- Section 7: Conclusion -->
+                    <section class="report-section">
+                        <h2>5. Evidence-Based Conclusions</h2>
+                        <div class="conclusion-box">
+                            <ol>
+                                <li><strong>Best Overall Architecture:</strong> The <strong>Denoising Autoencoder</strong> achieved the top rank across all quantitative metrics with a PSNR of <strong>20.18 dB</strong> (+6.85 dB improvement over the 13.33 dB noisy baseline) and an SSIM of <strong>0.8677</strong>.</li>
+                                <li><strong>Cost vs. Quality Trade-off:</strong> The <strong>Undercomplete Autoencoder</strong> delivered the best balance of speed and fidelity (PSNR 19.69 dB, training time 29.1s) with 2.3× fewer parameters than DAE.</li>
+                                <li><strong>Regularization Pitfalls:</strong> Excessive \(L_1\) sparsity regularization in Sparse AE (100% zero activations) over-penalized faint strokes, lowering PSNR to 11.86 dB.</li>
+                                <li><strong>Noise Robustness:</strong> Contractive AE verified the lowest latent shift under noise (0.076), confirming theoretical manifold flattening orthogonal to the data space.</li>
+                            </ol>
+                        </div>
+                    </section>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <!-- App Scripts -->
+    <script type="module" src="app.js"></script>
+</body>
+</html>
