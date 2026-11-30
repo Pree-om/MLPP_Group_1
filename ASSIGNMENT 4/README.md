@@ -3,10 +3,6 @@
 ## 🚀 Deployed Interactive Web Application
 The trained autoencoder denoising models from your prepared `finaldraft.ipynb` have been packaged and deployed into an enhanced showcase web application.
 
-### 🌐 Live Access:
-- **URL:** [http://localhost:3000](http://localhost:3000)
-- **Local Network:** `http://127.0.0.1:3000`
-- **Background Process:** Active on port 3000
 
 ---
 
