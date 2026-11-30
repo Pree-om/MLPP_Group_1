@@ -1,0 +1,13 @@
+Test Case ID,Description,Expected Result,Actual Result,Status
+TC01,Load face dataset,400 images from 40 individuals,400 images loaded across 40 subjects,Pass
+TC02,Generate positive pairs,Pairs belong to same individual (label=1),"960 positive pairs generated, 100% same individual",Pass
+TC03,Generate negative pairs,Pairs belong to different individuals (label=0),"960 negative pairs generated, 100% different individuals",Pass
+TC04,Generate feature vectors,128-dimensional feature representation,"Embeddings shape (2, 128)",Pass
+TC05,Calculate Euclidean distance,Single scalar Euclidean distance score,Distance = 0.0396,Pass
+TC06,Train Siamese model,siamese_nn.h5 saved with optimal threshold,"siamese_nn.h5 exists, threshold T = 0.8896",Pass
+TC07,Detect a face (Viola-Jones),Face bounding box detected,"1 face(s) detected with boxes [(12, 48, 161, 161)]",Pass
+TC08,Register a new user,User and embeddings stored in SQLite,User 'Test_Benchmark_User' created (ID: 2) with 5 embeddings,Pass
+TC09,Recognise registered user,Recognised as 'Test_Benchmark_User' (distance < T),"Recognised: Test_Benchmark_User, Distance: 0.0459 (Threshold: 0.8896)",Pass
+TC10,Test an unknown user,Unknown user rejected (distance >= T),"Result: Unknown User, Distance: 1.4711",Pass
+TC11,No face in frame,"Zero bounding boxes, appropriate warning handled",0 faces detected (gracefully skipped),Pass
+TC12,Multiple faces in frame,Detects all faces and handles each separately,2 faces detected and processed,Pass
