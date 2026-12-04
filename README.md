@@ -21,10 +21,10 @@
 
 | Sl. No. | Team Member | Registration No. |
 | :---: | :--- | :---: |
-| **10** | **Pree Om Priyadarshi Kamila** | `2341011004` |
-| **23** | **P Om Prakash** | `2341015006` |
-| **41** | **Aditya Hrudaya Samal** | `2341019295` |
-| **45** | **Madhusikta Tanaya Singh** | `2341019496` |
+| **09** | **Pree Om Priyadarshi Kamila** | `2341011004` |
+| **22** | **P Om Prakash** | `2341015006` |
+| **40** | **Aditya Hrudaya Samal** | `2341019295` |
+| **44** | **Madhusikta Tanaya Singh** | `2341019496` |
 
 </div>
 
