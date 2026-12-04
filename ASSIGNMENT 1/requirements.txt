@@ -1,0 +1,8 @@
+# Runtime dependencies for the deployed Streamlit app (app/streamlit_app.py).
+# The app is TensorFlow-free: the trained MLP ships as plain .npz + .json and
+# runs as a ~20-line NumPy forward pass (see app/core.py).
+streamlit>=1.49
+numpy>=1.26
+pandas>=2.1
+matplotlib>=3.7      # pandas Styler.background_gradient in the Evaluation tab
+pillow>=10.0

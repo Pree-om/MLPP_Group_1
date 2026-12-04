@@ -1,0 +1,7 @@
+__pycache__/
+.ipynb_checkpoints/
+cats_and_dogs/
+*.keras
+*.h5
+.venv/
+.DS_Store

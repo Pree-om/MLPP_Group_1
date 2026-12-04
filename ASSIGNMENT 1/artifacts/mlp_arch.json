@@ -1,0 +1,52 @@
+[
+  {
+    "type": "dense",
+    "i": 0,
+    "activation": "linear"
+  },
+  {
+    "type": "batchnorm",
+    "i": 0,
+    "epsilon": 0.001
+  },
+  {
+    "type": "activation",
+    "i": 0,
+    "fn": "relu"
+  },
+  {
+    "type": "dense",
+    "i": 1,
+    "activation": "linear"
+  },
+  {
+    "type": "batchnorm",
+    "i": 1,
+    "epsilon": 0.001
+  },
+  {
+    "type": "activation",
+    "i": 1,
+    "fn": "relu"
+  },
+  {
+    "type": "dense",
+    "i": 2,
+    "activation": "linear"
+  },
+  {
+    "type": "batchnorm",
+    "i": 2,
+    "epsilon": 0.001
+  },
+  {
+    "type": "activation",
+    "i": 2,
+    "fn": "relu"
+  },
+  {
+    "type": "dense",
+    "i": 3,
+    "activation": "sigmoid"
+  }
+]

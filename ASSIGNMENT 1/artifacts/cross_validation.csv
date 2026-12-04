@@ -1,0 +1,5 @@
+model,train_acc,val_acc,train_auc,val_auc,val_f1,val_recall,val_acc_std,overfit_gap
+Logistic Regression,0.8845,0.8842,0.9681,0.9678,0.5785,0.9005,0.0035,0.0003
+Random Forest,0.9194,0.9135,0.9844,0.9767,0.6471,0.8986,0.0032,0.0059
+Hist Gradient Boosting,0.9716,0.9709,0.9823,0.9788,0.8049,0.681,0.0008,0.0007
+MLP (Keras),0.9703,0.9703,0.9782,0.9768,0.7982,0.6648,0.0008,0.0

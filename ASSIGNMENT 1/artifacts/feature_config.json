@@ -1,0 +1,77 @@
+{
+  "raw_numeric": [
+    "age",
+    "bmi",
+    "HbA1c_level",
+    "blood_glucose_level"
+  ],
+  "raw_binary": [
+    "hypertension",
+    "heart_disease"
+  ],
+  "raw_categorical": [
+    "gender",
+    "smoking_history"
+  ],
+  "categories": {
+    "gender": [
+      "Female",
+      "Male",
+      "Other"
+    ],
+    "smoking_history": [
+      "No Info",
+      "current",
+      "ever",
+      "former",
+      "never",
+      "not current"
+    ]
+  },
+  "feature_order": [
+    "num__age",
+    "num__bmi",
+    "num__HbA1c_level",
+    "num__blood_glucose_level",
+    "num__hba1c_glucose",
+    "num__comorbidity_count",
+    "cat__gender_Female",
+    "cat__gender_Male",
+    "cat__gender_Other",
+    "cat__smoking_history_No Info",
+    "cat__smoking_history_current",
+    "cat__smoking_history_ever",
+    "cat__smoking_history_former",
+    "cat__smoking_history_never",
+    "cat__smoking_history_not current",
+    "bin__hypertension",
+    "bin__heart_disease",
+    "bin__hba1c_diabetic",
+    "bin__hba1c_prediabetic",
+    "bin__glucose_diabetic",
+    "bin__glucose_prediabetic",
+    "bin__bmi_obese",
+    "bin__bmi_imputed_flag",
+    "bin__age_group"
+  ],
+  "decision_threshold": 0.4,
+  "input_ranges": {
+    "age": [
+      0.08,
+      80.0
+    ],
+    "bmi": [
+      10.01,
+      95.69
+    ],
+    "HbA1c_level": [
+      3.5,
+      9.0
+    ],
+    "blood_glucose_level": [
+      80.0,
+      300.0
+    ]
+  },
+  "train_imbalance_ratio": 10.34
+}
